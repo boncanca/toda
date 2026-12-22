@@ -47,7 +47,7 @@ Finance research is an optional future module, not a dependency of the opportuni
 - Capture accept/reject outcomes for later evaluation.
 - Include tests covering replay, failure handling, and deterministic scores.
 
-Status: runnable local scaffold. No external integrations or deployment yet.
+Status: runnable local scaffold with opt-in source previews. No deployment or automated collection yet.
 
 ## Project structure
 
@@ -87,7 +87,7 @@ uv run pytest
 ```
 
 The scaffold has no public authentication or authorization layer yet; run it locally only.
-Source collection and ranking are not implemented in this scaffold.
+Source configuration and manual previews are available; persistent collection and ranking are not implemented yet.
 
 ## Development shortcuts
 
@@ -103,3 +103,57 @@ The Makefile provides a consistent developer workflow without introducing a seco
 - `make shell`: open a Python REPL.
 
 Migration generation is a separate developer action and is never part of setup.
+
+## Select sources during setup
+
+After installing the core, run the interactive wizard (no network or database changes):
+
+```sh
+uv sync --locked
+uv run toda setup
+uv run toda sources list
+```
+
+Select one or more options: Kalshi public market data, government/procurement JSON
+APIs, RSS/Atom feeds, GitHub issues, custom JSON APIs, or local document directories.
+The wizard keeps existing configurations intact. Each source has a name, an enabled
+flag and a proposed sync interval in minutes. Multiple instances of a type are supported.
+The interval is stored for a future scheduler; it does not start background requests.
+
+Optional packages are installed separately, as instructed by the wizard, e.g.:
+
+```sh
+uv sync --locked --extra rss  # Includes HTTP support
+uv run --extra rss toda sources preview rss
+uv sync --locked --extra http
+uv run --extra http toda sources preview kalshi
+```
+
+Use non-interactive commands for repeatable installation or later management:
+
+```sh
+uv run toda sources catalog
+uv run toda sources add kalshi
+uv run toda sources add github --name project-issues --location boncanca/toda
+uv run toda sources add documents --name notes --location ./notes
+uv run toda sources configure project-issues --interval-minutes 120
+uv run toda sources disable project-issues
+uv run toda sources enable project-issues
+uv run toda sources remove notes
+```
+
+Previews are manual, bounded and read-only. They do not persist records, index
+documents, start a scheduler, rank opportunities or execute trades. The documents
+adapter lists supported file names/sizes in the selected directory; document
+content ingestion comes later. Procurement and custom HTTP sources accept explicit
+HTTPS JSON endpoints. Kalshi uses its official public market-data endpoint (no
+account or credentials); an optional external CLI integration and offline
+financial simulations are future work. No private keys or order endpoints.
+
+Configuration is in `storage/sources.json` (ignored by Git, written atomically).
+Override with `TODA_SOURCES_FILE`, keeping the file private and outside tracked paths.
+Use `--token-env MY_SOURCE_TOKEN` only for GitHub or explicitly configured JSON
+endpoints; the source file stores the environment variable name, never the value.
+Set the actual value privately in the process environment. Do not include secret
+values in URLs or commit local source files. Only configure endpoints you trust.
+The source CLI is intended for a single local operator, not concurrent remote edits.

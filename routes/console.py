@@ -4,7 +4,10 @@ from collections.abc import Sequence
 
 from alembic import command
 from alembic.config import Config
+from pydantic import ValidationError
 
+from apps.sources.console import handle, register
+from apps.sources.registry import SourceRegistry
 from config.settings import Settings
 
 
@@ -13,11 +16,23 @@ def main(argv: Sequence[str] | None = None) -> None:
     actions = parser.add_subparsers(dest="action", required=True)
     actions.add_parser("health", help="Show the CLI service identity")
     actions.add_parser("migrate", help="Apply database migrations")
+    register(actions)
     args = parser.parse_args(argv)
     if args.action == "health":
         print(json.dumps({"status": "ok", "service": Settings().app_name}))
     elif args.action == "migrate":
         command.upgrade(Config("alembic.ini"), "head")
+    else:
+        try:
+            handle(args, SourceRegistry(Settings().sources_file))
+        except ValidationError as exc:
+            # Pydantic errors can contain the user's original input. Do not echo it.
+            parser.error("; ".join(error["msg"] for error in exc.errors(include_input=False)))
+        except (ValueError, OSError, EOFError) as exc:
+            # Avoid disclosing local paths or unexpected values in exceptions.
+            if isinstance(exc, (OSError, EOFError)):
+                parser.error("Could not read input or local source configuration")
+            parser.error(str(exc))
 
 
 if __name__ == "__main__":
