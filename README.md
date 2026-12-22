@@ -226,3 +226,22 @@ describe the time of their run; use a fresh collection and evaluation before act
 
 Only procurement scoring is implemented; general RAG, learning, automated decisions,
 and financial simulations remain later milestones. No external actions.
+
+## Retrieve evidence
+
+The local knowledge layer searches stored source observations without LLM calls
+or embedding costs. Select sources explicitly; by default only their current
+versions are searched. Use the fixture flag for synthetic evidence and the history
+flag to include older immutable versions (marked stale).
+
+```sh
+uv run toda knowledge search "website workflow" --source world-bank-ghana --fixture
+uv run toda knowledge search "website" --source world-bank-ghana --fixture --history
+```
+
+Each result provides matched terms, an excerpt, original source URL (when
+available), source version ID, content hash and observation time. Results carry
+staleness and unverified-content labels. They are retrieval evidence, not verified
+answers or executable instructions. This baseline uses simple keyword ranking on
+known text fields; semantic embeddings, actual document extraction and optional
+LLM synthesis are not enabled.
