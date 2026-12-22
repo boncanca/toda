@@ -1,0 +1,27 @@
+{
+  "mode": "synthetic",
+  "as_of": "2026-01-04T00:00:00Z",
+  "starting_balance": "10.00",
+  "events": [
+    {
+      "event_id": "fictional-example-a",
+      "observed_at": "2026-01-01T09:00:00Z",
+      "settled_at": "2026-01-02T13:00:00Z",
+      "source": "Synthetic educational fixture, not a real market",
+      "model_probability": "0.60",
+      "baseline_probability": "0.50",
+      "outcome": true,
+      "paper_entry": {"side": "yes", "contracts": 10, "unit_cost": "0.50", "total_fees": "0.20"}
+    },
+    {
+      "event_id": "fictional-example-b",
+      "observed_at": "2026-01-01T10:00:00Z",
+      "settled_at": "2026-01-03T12:00:00Z",
+      "source": "Synthetic educational fixture, not a real market",
+      "model_probability": "0.30",
+      "baseline_probability": "0.50",
+      "outcome": false,
+      "paper_entry": {"side": "no", "contracts": 10, "unit_cost": "0.60", "total_fees": "0.20"}
+    }
+  ]
+}

@@ -3,6 +3,7 @@ from alembic import context
 from apps.evaluation.models import EvaluationDecision, EvaluationRun, FeedbackEvent  # noqa: F401
 from apps.learning.models import LearningProposal  # noqa: F401
 from apps.opportunities.models import Opportunity  # noqa: F401
+from apps.research.models import ResearchRun  # noqa: F401
 from apps.sources.models import CollectionRun, SourceRecord, SourceVersion  # noqa: F401
 from config.settings import Settings
 from database.base import Base
