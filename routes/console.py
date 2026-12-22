@@ -16,6 +16,8 @@ from apps.knowledge.console import handle as handle_knowledge
 from apps.knowledge.console import register as register_knowledge
 from apps.learning.console import handle as handle_learning
 from apps.learning.console import register as register_learning
+from apps.research.console import handle as handle_research
+from apps.research.console import register as register_research
 from apps.sources.console import handle, register
 from apps.sources.registry import SourceRegistry
 from config.settings import Settings
@@ -32,6 +34,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     register_feedback(actions)
     register_automation(actions)
     register_learning(actions)
+    register_research(actions)
     args = parser.parse_args(argv)
     if args.action == "health":
         print(json.dumps({"status": "ok", "service": Settings().app_name}))
@@ -41,6 +44,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         try:
             if args.action in {"evaluate", "report"}:
                 handle_evaluation(args)
+            elif args.action == "research":
+                handle_research(args)
             elif args.action == "learning":
                 handle_learning(args)
             elif args.action == "automation":

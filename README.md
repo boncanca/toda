@@ -36,7 +36,7 @@ LLM support is optional; the deterministic pipeline must work without API creden
 - `research`: optional offline financial/time-series research, forecast calibration and simulated portfolios only; no live trading or exchange credentials
 - `api` and `cli`: human-facing control and reporting
 
-Finance research is an optional future module, not a dependency of the opportunity-discovery MVP. Add domain-specific packages only when a validated research use case requires them.
+Finance research is an optional offline module, independent of opportunity discovery. Add domain-specific packages only when a validated research use case requires them.
 
 ## First milestone
 
@@ -47,7 +47,7 @@ Finance research is an optional future module, not a dependency of the opportuni
 - Capture accept/reject outcomes for later evaluation.
 - Include tests covering replay, failure handling, and deterministic scores.
 
-Status: runnable local scaffold with opt-in source previews. No deployment or automated scheduling yet.
+Status: local decision-intelligence engine with opt-in collection, evaluation, evidence search, feedback, scheduler ticks, learning proposals and offline research. No deployment or automatic schedule has been enabled.
 
 ## Project structure
 
@@ -118,7 +118,7 @@ Select one or more options: Kalshi public market data, government/procurement JS
 APIs, RSS/Atom feeds, GitHub issues, custom JSON APIs, or local document directories.
 The wizard keeps existing configurations intact. Each source has a name, an enabled
 flag and a proposed sync interval in minutes. Multiple instances of a type are supported.
-The interval is stored for a future scheduler; it does not start background requests.
+Intervals are used by opt-in scheduler ticks; setup does not start background requests.
 
 Optional packages are installed separately, as instructed by the wizard, e.g.:
 
@@ -147,8 +147,7 @@ documents, start a scheduler, rank opportunities or execute trades. The document
 adapter lists supported file names/sizes in the selected directory; document
 content ingestion comes later. Procurement and custom HTTP sources accept explicit
 HTTPS JSON endpoints. Kalshi uses its official public market-data endpoint (no
-account or credentials); an optional external CLI integration and offline
-financial simulations are future work. No private keys or order endpoints.
+account or credentials); an optional external CLI integration remains future work. Offline financial simulations use explicit local study files. No private keys or order endpoints.
 
 Configuration is in `storage/sources.json` (ignored by Git, written atomically).
 Override with `TODA_SOURCES_FILE`, keeping the file private and outside tracked paths.
@@ -224,8 +223,7 @@ eligibility are made from untrusted text. The report records the exact goal hash
 evaluator version and decisions linked to immutable evidence. Historical reports
 describe the time of their run; use a fresh collection and evaluation before acting.
 
-Only procurement scoring is implemented; general RAG, learning, automated decisions,
-and financial simulations remain later milestones. No external actions.
+Procurement scoring is implemented alongside keyword evidence retrieval, controlled learning proposals and offline financial research. No external actions.
 
 ## Retrieve evidence
 
@@ -327,3 +325,28 @@ uv run toda learning export 1 --goal /path/to/private-goal.json --output /path/t
 
 Use the actual proposal ID. The next run must explicitly point to the new file.
 Neither the learning service nor scheduler changes the active configuration.
+
+## Isolated offline financial research
+
+The optional research command measures probability calibration (Brier score
+against a supplied baseline and bucket-level calibration) and replays only
+explicitly supplied hypothetical entries in resolved binary events. No live
+account, order execution, or autonomous entry generation is implemented.
+
+```sh
+uv run toda migrate
+uv run toda research replay tests/fixtures/synthetic_finance_study.json
+uv run toda research show 1
+```
+
+Use the actual research run ID. The bundled study is wholly fictional; it is not
+a return expectation. For user-supplied historical studies declare observation
+and settlement timestamps, data provenance, predicted and baseline probabilities,
+and resolved outcomes at an explicit as-of time. A paper entry, if supplied,
+must include the hypothetical side, contract count, unit cost and fees. Replay
+uses settlement chronology, prevents spending unavailable simulated cash, and
+keeps fees distinct. It does not model liquidity, spread, slippage or actual
+execution. Historical inputs are not independently proven; do not interpret
+results as validated trading performance. No AI-generated trade recommendations
+or production credentials are used. This research store is separate from the
+procurement learning pipeline and the scheduler does not execute it.
