@@ -12,6 +12,7 @@ from apps.evaluation.models import EvaluationRun
 from apps.evaluation.procurement import deadline_state, text_value
 from apps.evaluation.service import report, run_evaluation
 from apps.goals.schema import Goal
+from apps.learning.service import propose, summary
 from apps.sources.collection import collect, digest, run_summary, source_scope
 from apps.sources.models import CollectionRun, SourceRecord, SourceVersion
 from apps.sources.registry import Source
@@ -173,6 +174,10 @@ def tick(
                     ):
                         time_changed = True
                         break
+        learning = None
+        if settings.automation_learning_enabled and not paused(settings):
+            with factory.begin() as session:
+                learning = summary(propose(session, goal, mode))
         if (
             not summaries
             and previous is not None
@@ -180,7 +185,12 @@ def tick(
             and overdue == old_overdue
             and not time_changed
         ):
-            return {"status": "idle", "collections": [], "run_id": previous.id}
+            return {
+                "status": "idle",
+                "collections": [],
+                "run_id": previous.id,
+                "learning": learning,
+            }
         result = run_evaluation(
             factory, goal, sources, mode=mode, now=datetime.fromtimestamp(now, UTC)
         )
@@ -191,4 +201,5 @@ def tick(
             "mode": mode,
             "collections": summaries,
             "evaluation": evaluation,
+            "learning": learning,
         }

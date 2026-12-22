@@ -14,3 +14,4 @@ class Settings(BaseSettings):
     automation_pause_file: Path = Path("storage/automation.pause")
     automation_lock_file: Path = Path("storage/automation.lock")
     automation_max_sources: int = Field(default=5, ge=1, le=20)
+    automation_learning_enabled: bool = False

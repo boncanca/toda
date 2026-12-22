@@ -290,3 +290,40 @@ file to resume, or unset `TODA_AUTOMATION_ENABLED`. The pause is checked before
 each collection and evaluation; an already-running request may finish. For
 offline testing, use `--fixture-dir` with one SOURCE.json file per selected
 source name. Fixture runs never affect live records.
+
+## Learn from reviewed recommendations
+
+The first learning algorithm proposes conservative changes to heuristic weights,
+not code or hard eligibility rules. It uses only human-judged qualified/review
+candidates from matching procurement policies and evaluator versions. It keeps
+one reviewed prediction per stable source identity, excludes unknown judgments,
+and separates fixture and live data. Historical training labels must predate
+the chronological holdout. At least 20 training and 10 holdout examples, including
+five positives and negatives in each partition, are required; insufficient
+evidence produces no candidate.
+
+```sh
+uv run toda migrate
+uv run toda learning propose --goal /path/to/private-goal.json
+uv run toda learning show 1
+```
+
+A bounded five-point neighbor search selects a candidate on training data.
+Holdout ranking AUC must improve by at least 0.02 and reviewed top-three precision
+must not worsen. A passing change is a proposal requiring human review, not
+automatically applied. The sample minimum is an engineering guardrail, not a
+statistical guarantee. Selection bias and unjudged cases remain limitations;
+collect more diverse feedback before relying on a proposal.
+
+To enable automatic proposal checks on scheduled ticks, explicitly set
+`TODA_AUTOMATION_LEARNING_ENABLED=true` as well as the scheduler enable flag.
+Repeated identical datasets reuse the prior proposal. Never promote a fixture
+proposal. If you review and accept a passing live-data proposal, export a new,
+private goal file; the original remains unchanged for rollback:
+
+```sh
+uv run toda learning export 1 --goal /path/to/private-goal.json --output /path/to/new-goal.json --reviewed
+```
+
+Use the actual proposal ID. The next run must explicitly point to the new file.
+Neither the learning service nor scheduler changes the active configuration.
