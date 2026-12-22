@@ -1,6 +1,7 @@
 from alembic import context
 
 from apps.opportunities.models import Opportunity  # noqa: F401
+from apps.sources.models import CollectionRun, SourceRecord, SourceVersion  # noqa: F401
 from config.settings import Settings
 from database.base import Base
 from database.session import make_engine

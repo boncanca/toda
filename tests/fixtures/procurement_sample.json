@@ -1,0 +1,29 @@
+{
+  "data": [
+    {
+      "id": "sample-cms",
+      "bid_description": "Synthetic government website and records workflow tender",
+      "country_name": "Ghana",
+      "notice_type": "Request for Expressions of Interest",
+      "deadline_date": "2099-01-31",
+      "url": "https://example.org/notices/sample-cms",
+      "eligibility": "unknown"
+    },
+    {
+      "id": "sample-general-notice",
+      "bid_description": "Synthetic government general procurement notice",
+      "country_name": "Ghana",
+      "notice_type": "General Procurement Notice",
+      "deadline_date": null,
+      "url": "https://example.org/notices/sample-general"
+    },
+    {
+      "id": "sample-roads",
+      "bid_description": "Synthetic road construction tender",
+      "country_name": "Ghana",
+      "notice_type": "Request for Bids",
+      "deadline_date": "2020-01-01",
+      "url": "https://example.org/notices/sample-roads"
+    }
+  ]
+}

@@ -2,10 +2,14 @@
 
 import argparse
 import json
+from pathlib import Path
 from typing import Any
 
+from apps.sources.collection import collect, history, list_records, run_summary
 from apps.sources.readers import preview, required_extra
 from apps.sources.registry import CATALOG, Source, SourceRegistry
+from config.settings import Settings
+from database.session import make_engine, make_session_factory
 
 
 def register(actions: Any) -> None:
@@ -33,6 +37,18 @@ def register(actions: Any) -> None:
     fetch = commands.add_parser("preview", help="Read a bounded sample without database writes")
     fetch.add_argument("name")
     fetch.add_argument("--limit", type=int, default=10)
+    sync = commands.add_parser("collect", help="Persist a bounded read-only sample")
+    sync.add_argument("name")
+    sync.add_argument("--limit", type=int, default=10)
+    sync.add_argument(
+        "--fixture", type=Path, help="Import an offline JSON fixture in isolated scope"
+    )
+    for action in ("records", "history"):
+        command = commands.add_parser(action)
+        command.add_argument("name")
+        command.add_argument("--fixture", action="store_true", help="Read fixture scope only")
+        if action == "history":
+            command.add_argument("external_id")
 
 
 def show_catalog() -> None:
@@ -110,6 +126,27 @@ def handle(args: argparse.Namespace, registry: SourceRegistry) -> None:
         if name not in sources:
             raise ValueError("Source not found")
         source = sources[name]
+        if action in {"collect", "records", "history"}:
+            engine = make_engine(Settings().database_url)
+            try:
+                factory = make_session_factory(engine)
+                if action == "collect":
+                    run = collect(factory, source, limit=args.limit, fixture=args.fixture)
+                    print(json.dumps(run_summary(run), indent=2))
+                    if run.status != "success":
+                        raise ValueError("Collection failed; prior records were retained")
+                else:
+                    mode = "fixture" if args.fixture else "live"
+                    with factory() as session:
+                        result = (
+                            list_records(session, source, mode)
+                            if action == "records"
+                            else history(session, source, args.external_id, mode)
+                        )
+                    print(json.dumps(result, indent=2))
+            finally:
+                engine.dispose()
+            return
         if action == "preview":
             print(json.dumps(preview(source, args.limit), indent=2))
             return

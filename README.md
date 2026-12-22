@@ -47,7 +47,7 @@ Finance research is an optional future module, not a dependency of the opportuni
 - Capture accept/reject outcomes for later evaluation.
 - Include tests covering replay, failure handling, and deterministic scores.
 
-Status: runnable local scaffold with opt-in source previews. No deployment or automated collection yet.
+Status: runnable local scaffold with opt-in source previews. No deployment or automated scheduling yet.
 
 ## Project structure
 
@@ -87,7 +87,7 @@ uv run pytest
 ```
 
 The scaffold has no public authentication or authorization layer yet; run it locally only.
-Source configuration and manual previews are available; persistent collection and ranking are not implemented yet.
+Source configuration, manual previews and bounded persistent collection are available; ranking is not implemented yet.
 
 ## Development shortcuts
 
@@ -157,3 +157,36 @@ endpoints; the source file stores the environment variable name, never the value
 Set the actual value privately in the process environment. Do not include secret
 values in URLs or commit local source files. Only configure endpoints you trust.
 The source CLI is intended for a single local operator, not concurrent remote edits.
+
+## Persist a bounded source sample
+
+Collection is explicit and local. Apply the additive migrations before collecting:
+
+```sh
+uv run toda migrate
+uv run toda sources add procurement --name world-bank-ghana --location 'https://datacatalogapi.worldbank.org/dexapps/fone/api/apiservice?datasetId=DS00979&resourceId=RS00909&country_name=Ghana&top=10&type=json'
+uv run --extra http toda sources collect world-bank-ghana --limit 10
+uv run toda sources records world-bank-ghana
+```
+
+The World Bank [Procurement Notice dataset](https://financesone.worldbank.org/api-explorer?id=DS00979)
+is CC BY 4.0. This adapter expects the documented `data` array with stable `id` fields.
+Live connectivity has not been verified; test the bounded endpoint locally before
+relying on its data. No pagination, bidding, outreach or automatic schedule yet.
+
+For a reproducible offline example, use the synthetic fixture (not actual tenders):
+
+```sh
+uv run toda sources collect world-bank-ghana --fixture tests/fixtures/procurement_sample.json
+uv run toda sources records world-bank-ghana --fixture
+uv run toda sources history world-bank-ghana sample-cms --fixture
+```
+
+Fixture and live records are in separate scopes. Collection stores current identity,
+immutable payload versions and run counts. Replaying the same record does not create
+a duplicate; changed content creates another version. A failed fetch preserves the
+previous records and records a failed run. Records absent from a bounded sample are
+marked stale, never deleted or assumed cancelled. No opportunity ranking is implied.
+The CLI is for a single collection worker; shared multi-worker scheduling needs
+transactional coordination before enabling it. Keep the local database private; it
+may contain source records from authenticated endpoints.
