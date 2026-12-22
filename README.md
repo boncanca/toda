@@ -266,3 +266,27 @@ and report precision among judged recommendations, judgment coverage, known acce
 decisions outside the top results, and recorded outcomes. Unjudged items are not
 negative examples. Known misses do not measure true recall across unseen records.
 No model calls or spending in this baseline; infrastructure costs are not measured.
+
+## Run scheduled intelligence checks locally
+
+The scheduler is disabled by default. The opt-in POSIX runner performs one bounded
+collection/evaluation tick. Configure a local cron or systemd timer to invoke it,
+rather than starting background workers automatically during setup.
+
+```sh
+TODA_AUTOMATION_ENABLED=true uv run --extra http toda automation tick --goal /path/to/private-goal.json
+```
+
+A tick collects only sources due for refresh, oldest first; checks at most five
+sources by default (configure `TODA_AUTOMATION_MAX_SOURCES` from 1 to 20). Failures
+back off exponentially from five minutes to an hour, retain prior evidence and
+surface the failed status. The runner avoids duplicate evaluations when nothing
+changed. An OS advisory lock prevents overlapping ticks on the same machine;
+this is not distributed coordination. The report is printed locally, without
+sending notifications, paying for AI inference, or contacting prospects.
+
+Pause from the project root with `touch storage/automation.pause`; remove that
+file to resume, or unset `TODA_AUTOMATION_ENABLED`. The pause is checked before
+each collection and evaluation; an already-running request may finish. For
+offline testing, use `--fixture-dir` with one SOURCE.json file per selected
+source name. Fixture runs never affect live records.
