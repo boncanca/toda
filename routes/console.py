@@ -8,6 +8,8 @@ from pydantic import ValidationError
 
 from apps.evaluation.console import handle as handle_evaluation
 from apps.evaluation.console import register as register_evaluation
+from apps.evaluation.feedback_console import handle as handle_feedback
+from apps.evaluation.feedback_console import register as register_feedback
 from apps.knowledge.console import handle as handle_knowledge
 from apps.knowledge.console import register as register_knowledge
 from apps.sources.console import handle, register
@@ -23,6 +25,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     register(actions)
     register_evaluation(actions)
     register_knowledge(actions)
+    register_feedback(actions)
     args = parser.parse_args(argv)
     if args.action == "health":
         print(json.dumps({"status": "ok", "service": Settings().app_name}))
@@ -32,6 +35,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         try:
             if args.action in {"evaluate", "report"}:
                 handle_evaluation(args)
+            elif args.action == "feedback":
+                handle_feedback(args)
             elif args.action == "knowledge":
                 handle_knowledge(args)
             else:

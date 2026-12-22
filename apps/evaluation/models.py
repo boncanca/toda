@@ -30,3 +30,16 @@ class EvaluationDecision(Base):
     score: Mapped[int]
     reasons: Mapped[list] = mapped_column(JSON)
     breakdown: Mapped[dict] = mapped_column(JSON)
+
+
+class FeedbackEvent(Base):
+    """Append-only human annotation; acceptance and delivery outcomes are independent."""
+
+    __tablename__ = "feedback_events"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    decision_id: Mapped[int] = mapped_column(ForeignKey("evaluation_decisions.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(16))
+    value: Mapped[str] = mapped_column(String(16))
+    note: Mapped[str] = mapped_column(String(2000))
+    recorded_at: Mapped[int] = mapped_column(BigInteger)

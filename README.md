@@ -245,3 +245,24 @@ staleness and unverified-content labels. They are retrieval evidence, not verifi
 answers or executable instructions. This baseline uses simple keyword ranking on
 known text fields; semantic embeddings, actual document extraction and optional
 LLM synthesis are not enabled.
+
+## Record feedback and measure evaluation
+
+Human review labels and subsequent real outcomes are independent append-only events.
+Use the decision and run IDs in an evaluation report:
+
+```sh
+uv run toda migrate
+uv run toda feedback record 1 --judgment accepted --note "Relevant after review"
+uv run toda feedback record 1 --outcome pending
+uv run toda feedback metrics 1 --top 3
+```
+
+The IDs above are examples. Replace them with the actual report IDs. A new label
+supersedes the prior effective label without deleting its history. Accepted means
+useful/relevant to the reviewer, not eligible, won or profitable. Outcome labels
+are human-recorded, not inferred. Metrics prioritize qualified and review candidates
+and report precision among judged recommendations, judgment coverage, known accepted
+decisions outside the top results, and recorded outcomes. Unjudged items are not
+negative examples. Known misses do not measure true recall across unseen records.
+No model calls or spending in this baseline; infrastructure costs are not measured.
