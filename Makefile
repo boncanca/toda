@@ -31,10 +31,10 @@ format:
 	uv run --locked ruff format .
 
 test:
-	uv run --locked pytest
+	uv run --locked --all-extras pytest
 
 coverage:
-	uv run --locked pytest --cov=apps --cov=bootstrap --cov=config --cov=database --cov=routes --cov-report=term-missing
+	uv run --locked --all-extras pytest --cov=apps --cov=bootstrap --cov=config --cov=database --cov=routes --cov-report=term-missing
 
 shell:
 	uv run --locked python
