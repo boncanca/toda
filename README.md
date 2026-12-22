@@ -88,3 +88,18 @@ uv run pytest
 
 The scaffold has no public authentication or authorization layer yet; run it locally only.
 Source collection and ranking are not implemented in this scaffold.
+
+## Development shortcuts
+
+The Makefile provides a consistent developer workflow without introducing a second framework:
+
+- `make setup`: install the locked dependencies and run checks without altering the database.
+- `make run`: start the loopback-only development API.
+- `make health`: verify the command-line entry point.
+- `make migrate`: explicitly apply existing migrations to the configured database.
+- `make check`: lint, verify formatting and run tests.
+- `make coverage`: report test coverage.
+- `make format`: format Python code.
+- `make shell`: open a Python REPL.
+
+Migration generation is a separate developer action and is never part of setup.
