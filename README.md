@@ -1,0 +1,50 @@
+# TODA
+
+Trupa Opportunity Discovery Agent — a lightweight, evidence-driven system for discovering opportunities, evaluating them against configured criteria, and learning from reviewed outcomes.
+
+## Architecture decision
+
+Start with a Python modular monolith. Python provides a mature data-analysis and ML ecosystem without introducing a second backend language or a separate inference service. Add Go or Rust for a measured bottleneck only.
+
+| Area | Proposed stack |
+| --- | --- |
+| Runtime / dependency management | Python 3.12+, uv |
+| API / schemas | FastAPI, Pydantic |
+| Data persistence | SQLAlchemy, Alembic, SQLite for local development; PostgreSQL when deployed |
+| Collection | httpx, feedparser, source-specific adapters |
+| Analysis | Polars; scikit-learn when enough labeled outcomes exist |
+| Scheduling | One scheduled worker or CLI job |
+| Tests / quality | pytest, Ruff |
+| Deployment | Docker, no new paid infrastructure required for the initial prototype |
+
+## Pipeline
+
+1. Collect public, authorized source records and retain provenance.
+2. Normalize and deduplicate candidates using stable identifiers and canonical URLs.
+3. Evaluate relevance, deadline, source quality, and evidence completeness using configurable criteria.
+4. Surface ranked opportunities and explain scores; route uncertain records for human review.
+5. Record reviewer outcomes and improve evaluation only using measured evidence.
+
+LLM support is optional; the deterministic pipeline must work without API credentials. Treat retrieved content as untrusted data, not agent instructions. No autonomous external messaging or spending.
+
+## Modules
+
+- `core`: typed records, decision policies, provenance and audit events
+- `sources`: adapters with rate limits, retries and deduplication
+- `opportunities`: discovery, ranking and review queue
+- `evaluation`: outcome labels, metrics and comparisons against simple baselines
+- `research`: optional offline financial/time-series research, forecast calibration and simulated portfolios only; no live trading or exchange credentials
+- `api` and `cli`: human-facing control and reporting
+
+Finance research is an optional future module, not a dependency of the opportunity-discovery MVP. Add domain-specific packages only when a validated research use case requires them.
+
+## First milestone
+
+- Ingest a public sample source or fixture into the local database.
+- Re-run ingestion without duplicate records.
+- Rank candidates with transparent criteria and preserve source links.
+- Expose results through a CLI report and API.
+- Capture accept/reject outcomes for later evaluation.
+- Include tests covering replay, failure handling, and deterministic scores.
+
+Status: initial architecture proposal. No operational service, external integrations, or deployed credentials yet.
