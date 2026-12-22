@@ -6,6 +6,8 @@ from alembic import command
 from alembic.config import Config
 from pydantic import ValidationError
 
+from apps.automation.console import handle as handle_automation
+from apps.automation.console import register as register_automation
 from apps.evaluation.console import handle as handle_evaluation
 from apps.evaluation.console import register as register_evaluation
 from apps.evaluation.feedback_console import handle as handle_feedback
@@ -26,6 +28,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     register_evaluation(actions)
     register_knowledge(actions)
     register_feedback(actions)
+    register_automation(actions)
     args = parser.parse_args(argv)
     if args.action == "health":
         print(json.dumps({"status": "ok", "service": Settings().app_name}))
@@ -35,6 +38,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         try:
             if args.action in {"evaluate", "report"}:
                 handle_evaluation(args)
+            elif args.action == "automation":
+                handle_automation(args)
             elif args.action == "feedback":
                 handle_feedback(args)
             elif args.action == "knowledge":

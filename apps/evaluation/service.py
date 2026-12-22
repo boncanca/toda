@@ -63,7 +63,15 @@ def run_evaluation(
             overdue = latest is None or (
                 not 0 <= run.evaluated_at - latest.observed_at <= source.interval_minutes * 60
             )
-            source_statuses.append({"source": name, "status": status, "overdue": overdue})
+            source_statuses.append(
+                {
+                    "source": name,
+                    "scope": scope,
+                    "collection_run_id": latest.id if latest else None,
+                    "status": status,
+                    "overdue": overdue,
+                }
+            )
             rows = session.execute(
                 select(SourceRecord, SourceVersion)
                 .join(
