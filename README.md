@@ -87,7 +87,7 @@ uv run pytest
 ```
 
 The scaffold has no public authentication or authorization layer yet; run it locally only.
-Source configuration, manual previews and bounded persistent collection are available; ranking is not implemented yet.
+Source configuration, manual previews and bounded persistent collection are available; deterministic procurement ranking is available.
 
 ## Development shortcuts
 
@@ -190,3 +190,39 @@ marked stale, never deleted or assumed cancelled. No opportunity ranking is impl
 The CLI is for a single collection worker; shared multi-worker scheduling needs
 transactional coordination before enabling it. Keep the local database private; it
 may contain source records from authenticated endpoints.
+
+## Evaluate a procurement goal
+
+Goals are explicit JSON files selecting enabled procurement sources. The sample goal
+is for synthetic Ghana software opportunities and uses configurable keywords,
+countries, timezone and component weights that total 100.
+
+```sh
+uv run toda migrate
+uv run toda evaluate --goal tests/fixtures/procurement_goal.json --fixture
+uv run toda report 1
+```
+
+Collect the bundled fixture using the preceding commands first. To use real evidence,
+create a private goal JSON with your own criteria and sources, collect the real
+sources explicitly, and omit `--fixture`. The report never mixes the two modes.
+
+The rules baseline rejects clear mismatches, closed/cancelled/awarded notices and
+expired deadlines. Same-day date-only deadlines, unknown eligibility, stale or
+missing evidence and uncertain notice types go to review. General notices are watch
+items, not qualified contracts. The score is a heuristic priority, not a probability
+or guarantee. The feasibility component is merely a keyword match. Sources are
+stale when a collection fails, records are missing from the latest bounded sample,
+or a source has not been refreshed within its configured interval.
+
+Eligibility can be confirmed or rejected in the private goal's
+`eligibility_reviews` list using `source`, `external_id`, `content_hash`,
+`result` (eligible/ineligible), and `evidence` (reviewer's evidence note).
+This is an explicit human assertion, not verification by the evaluator. A changed
+source version invalidates that review until reconfirmed. No claims of verified
+eligibility are made from untrusted text. The report records the exact goal hash,
+evaluator version and decisions linked to immutable evidence. Historical reports
+describe the time of their run; use a fresh collection and evaluation before acting.
+
+Only procurement scoring is implemented; general RAG, learning, automated decisions,
+and financial simulations remain later milestones. No external actions.

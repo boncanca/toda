@@ -1,0 +1,9 @@
+{
+  "name": "sample-procurement",
+  "sources": ["world-bank-ghana"],
+  "relevant_terms": ["website", "software", "workflow", "digital", "procurement notice"],
+  "excluded_terms": ["road construction"],
+  "countries": ["Ghana"],
+  "feasibility_terms": ["website", "workflow"],
+  "timezone": "Africa/Accra"
+}

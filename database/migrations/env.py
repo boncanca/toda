@@ -1,5 +1,6 @@
 from alembic import context
 
+from apps.evaluation.models import EvaluationDecision, EvaluationRun  # noqa: F401
 from apps.opportunities.models import Opportunity  # noqa: F401
 from apps.sources.models import CollectionRun, SourceRecord, SourceVersion  # noqa: F401
 from config.settings import Settings
