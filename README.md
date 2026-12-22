@@ -47,4 +47,44 @@ Finance research is an optional future module, not a dependency of the opportuni
 - Capture accept/reject outcomes for later evaluation.
 - Include tests covering replay, failure handling, and deterministic scores.
 
-Status: initial architecture proposal. No operational service, external integrations, or deployed credentials yet.
+Status: runnable local scaffold. No external integrations or deployment yet.
+
+## Project structure
+
+```text
+apps/                 # Domain modules: models, services, controllers
+  core/               # Shared infrastructure and system endpoints
+  opportunities/      # Opportunity records and review workflow
+  sources/            # Source adapter extension point
+  evaluation/         # Feedback and measurements
+  research/           # Reserved for isolated offline research
+bootstrap/            # Application factory and composition
+config/               # Environment-driven settings
+database/             # SQLAlchemy base, sessions and Alembic migrations
+routes/               # Explicit API and console routes
+storage/              # Local runtime files (ignored)
+tests/                # Unit and feature tests
+```
+
+## Run locally
+
+Use Python 3.12 and uv:
+
+```sh
+uv sync --locked
+cp .env.example .env
+uv run toda migrate
+uv run toda health
+uv run uvicorn bootstrap.app:app --reload
+```
+
+Open `http://127.0.0.1:8000/docs` for API documentation or request
+`GET /api/v1/health`. The endpoint is a liveness check, not a database readiness check.
+
+```sh
+uv run ruff check .
+uv run pytest
+```
+
+The scaffold has no public authentication or authorization layer yet; run it locally only.
+Source collection and ranking are not implemented in this scaffold.
